@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperweight: a Bittensor subnet for lighter web pages</title>
+<meta name="description" content="Miners compete to make a web page lighter. They are paid only if a visitor could not tell the difference.">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">Paperweight</p>
+  <a href="https://github.com/cdJohnEl/paperweight">Code</a>
+</header>
+
+<main>
+  <section class="lead">
+    <h1>Same page. Less to download.</h1>
+    <p>Paperweight is a Bittensor subnet where miners compete to make a web page lighter. A real browser checks every answer, and a miner is paid only if a visitor could not tell the difference.</p>
+  </section>
+
+  <section class="bench" aria-label="Compare a page before and after">
+    <div class="choose">
+      <div role="group" aria-label="Sample page" id="pages"></div>
+      <div role="group" aria-label="Screen" id="screens"></div>
+    </div>
+    <div class="stage">
+      <div class="glass" id="glass">
+        <img id="before" alt="">
+        <img id="after" alt="">
+        <span class="needle" aria-hidden="true"></span>
+        <input type="range" id="cut" min="0" max="100" value="50" aria-label="Drag to move between the original and the winning answer">
+      </div>
+      <div class="scale">
+        <dl id="weights"></dl>
+        <p id="open"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="checks">
+    <h2>What the checker did</h2>
+    <p>These screens and presses were drawn from a seed after the answers were locked. On the subnet the seed is a block hash, so neither the miners nor the validator can know the checks in advance.</p>
+    <ul id="steps"></ul>
+  </section>
+
+  <section class="cheats">
+    <h2>Six ways to cheat, all caught</h2>
+    <p>Each of these was built from the winning answer above and sent through the same checker.</p>
+    <div class="caught">
+      <div id="cheats" role="group" aria-label="Cheats"></div>
+      <figure><div class="frame"><img id="cheatshot" alt=""></div><figcaption id="why" aria-live="polite"></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="round">
+    <h2>One round</h2>
+    <ol>
+      <li><h3>Lock</h3><p>Miners make their versions of each page and write one hash on chain. It names their own key, so copying it is useless.</p></li>
+      <li><h3>Draw</h3><p>A later block decides the screen sizes and which buttons get pressed. Every validator derives the same checks.</p></li>
+      <li><h3>Weigh</h3><p>The page has to look, read and behave the same. If it does, the bytes a visitor downloads are counted.</p></li>
+      <li><h3>Pay</h3><p>The lightest answer takes the page's share, more for bigger savings. If nobody beats the free tool, the share is burned.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer><p>The numbers on this page come from a sample round run on one machine, with three pages we made ourselves. The second miner is the first one's answer with its scripts rewritten by hand. Photos: Unsplash and CC0, through the CLIC 2025 and GB82 image sets.</p></footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

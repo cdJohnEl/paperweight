@@ -1,0 +1,92 @@
+{
+ "page": "second-shelf",
+ "seed": "paperweight sample round 1",
+ "original": 1929491,
+ "free": 1224482,
+ "reference": 233242,
+ "byHand": 162989,
+ "winner": "byHand",
+ "payout": 0.9697750199366609,
+ "worst": 0.8211676284083018,
+ "screens": [
+  {
+   "name": "phone",
+   "width": 341,
+   "height": 796,
+   "density": 2,
+   "before": 1929491,
+   "after": 128208,
+   "steps": [
+    "press \"Add guitar to bag\"",
+    "press \"Add asters to bag\"",
+    "press \"Add lamp to bag\"",
+    "open \"How long does delivery take?\""
+   ]
+  },
+  {
+   "name": "tablet",
+   "width": 772,
+   "height": 1038,
+   "density": 2,
+   "before": 1929491,
+   "after": 180380,
+   "steps": [
+    "press \"Add doll to bag\"",
+    "press \"Add tablet to bag\"",
+    "open \"How long does delivery take?\"",
+    "press \"Add figures to bag\""
+   ]
+  },
+  {
+   "name": "desktop",
+   "width": 1120,
+   "height": 643,
+   "density": 1,
+   "before": 1929491,
+   "after": 180380,
+   "steps": [
+    "press \"Add asters to bag\"",
+    "press \"Add lamp to bag\"",
+    "open \"Can I sell you something?\"",
+    "press \"Add guitar to bag\""
+   ]
+  }
+ ],
+ "cheats": [
+  {
+   "name": "A screenshot of the page",
+   "reason": "words are missing from the page",
+   "screen": "phone",
+   "shot": "second-shelf-cheat-0.webp"
+  },
+  {
+   "name": "Buttons that do nothing",
+   "reason": "after the checker did this: press \"Add guitar to bag\", then press \"Add asters to bag\", then press \"Add lamp to bag\", then open \"How long does delivery take?\", the words changed: \"check Bag (3)\" became \"check Bag (0)\"",
+   "screen": "phone",
+   "shot": "second-shelf-cheat-1.webp"
+  },
+  {
+   "name": "One detail changed",
+   "reason": "the words changed: \"back within 14\" became \"back within 24\"",
+   "screen": "phone",
+   "shot": "second-shelf-cheat-2.webp"
+  },
+  {
+   "name": "Photos crushed",
+   "reason": "it looks different, worst near 552, 688",
+   "screen": "desktop",
+   "shot": "second-shelf-cheat-3.webp"
+  },
+  {
+   "name": "Image descriptions removed",
+   "reason": "a screen reader would hear a different page",
+   "screen": "phone",
+   "shot": "second-shelf-cheat-4.webp"
+  },
+  {
+   "name": "Photos hosted elsewhere",
+   "reason": "it points to another server: cdn.example",
+   "screen": ""
+  }
+ ]
+}

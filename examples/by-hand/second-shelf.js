@@ -1,0 +1,1 @@
+{let n=0,q=s=>[...document.querySelectorAll(s)],f=q(".filters button");q(".add").forEach(b=>b.onclick=()=>{if(b.className!="add")return;count.textContent=++n;b.className+=" done";b.textContent="In your bag"});f.forEach(b=>b.onclick=()=>{f.forEach(o=>o.ariaPressed=o==b);let k=b.dataset.show;q(".grid li").forEach(l=>l.hidden=k!="all"&&l.dataset.kind!=k)})}

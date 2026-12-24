@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bridge Ten: 10 km over the river</title>
+  <meta name="description" content="Enter the Bridge Ten road race. Start times, route and entry fee.">
+  <link rel="stylesheet" href="vendor/bootstrap.css">
+  <link rel="stylesheet" href="race.css">
+</head>
+<body>
+  <main>
+    <section class="start">
+      <img src="img/hero.jpg" alt="A long suspension bridge disappearing into an orange sky">
+      <div class="over">
+        <h1>Bridge Ten</h1>
+        <p>Ten kilometres, one river, two crossings. Saturday 6 March, 7:00 in the morning.</p>
+      </div>
+    </section>
+
+    <section class="enter" aria-label="Enter the race">
+      <div class="waves">
+        <h2>Pick your start</h2>
+        <div role="tablist" aria-label="Start groups">
+          <button type="button" role="tab" aria-selected="true" data-wave="a">Fast</button>
+          <button type="button" role="tab" aria-selected="false" data-wave="b">Steady</button>
+          <button type="button" role="tab" aria-selected="false" data-wave="c">Walk and jog</button>
+        </div>
+        <div class="wave" id="wave-a"><p class="time">7:00</p><p>For anyone aiming under 45 minutes. Closed roads all the way.</p></div>
+        <div class="wave" id="wave-b" hidden><p class="time">7:15</p><p>For 45 to 65 minutes. Pacers carry yellow flags.</p></div>
+        <div class="wave" id="wave-c" hidden><p class="time">7:30</p><p>No cut-off before 9:30. Prams are welcome.</p></div>
+      </div>
+      <form>
+        <h2>Enter</h2>
+        <label for="runner">Name on your bib</label>
+        <input id="runner" type="text" autocomplete="off">
+        <label for="club">Club, if you have one</label>
+        <input id="club" type="text" autocomplete="off">
+        <label class="tick"><input type="checkbox" id="shirt"> Add a race shirt</label>
+        <p class="fee">Entry fee: <span id="fee">₦6,000</span></p>
+        <button type="button" id="check">Check my entry</button>
+        <p id="reply" role="status"></p>
+      </form>
+    </section>
+
+    <section class="route">
+      <h2>What you will see</h2>
+      <div class="views">
+        <figure><img src="img/crossing.jpg" alt="Runners and walkers on a wide zebra crossing in low sun"><figcaption>Kilometre 2: the long crossing, usually in low sun.</figcaption></figure>
+        <figure><img src="img/drinks.jpg" alt="Drinks carts under blue umbrellas beside a palm-lined road"><figcaption>Kilometre 6: cold drinks under the blue umbrellas.</figcaption></figure>
+        <figure><img src="img/van.jpg" alt="A blue vintage food van with its hatch open"><figcaption>Finish: breakfast from the blue van.</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer><p>Bridge Ten is a sample event made for testing. There is no race to enter.</p></footer>
+  <script src="vendor/jquery.js"></script>
+  <script src="race.js"></script>
+</body>
+</html>

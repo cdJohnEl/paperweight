@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Shelf: good things, owned once before</title>
+  <meta name="description" content="Second-hand finds, checked by hand and posted within two days.">
+  <!-- vendor styles -->
+  <link rel="stylesheet" href="vendor/bootstrap.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Second Shelf</a>
+    <nav aria-label="Main">
+      <a href="/new">New in</a>
+      <a href="/sell">Sell to us</a>
+      <a href="/about">How we check</a>
+    </nav>
+    <button type="button" class="bag" id="bag">Bag (<span id="count">0</span>)</button>
+  </header>
+
+  <main>
+    <section class="intro">
+      <img src="img/books.jpg" alt="A wall of stacked books around a green door">
+      <div>
+        <h1>Good things, owned once before</h1>
+        <p>Every item is cleaned, tested and photographed by us. If it is not what you expected, send it back within 14 days.</p>
+      </div>
+    </section>
+
+    <section aria-label="Shop">
+      <div class="filters" role="group" aria-label="Filter items">
+        <button type="button" data-show="all" aria-pressed="true">Everything</button>
+        <button type="button" data-show="home" aria-pressed="false">Home</button>
+        <button type="button" data-show="play" aria-pressed="false">Play</button>
+      </div>
+      <!-- product grid -->
+      <ul class="grid">
+        <li data-kind="play"><img src="img/doll.jpg" alt="Crocheted doll with a white bonnet sitting on a shelf"><h2>Crocheted doll</h2><p class="price">₦9,500</p><p>Cotton yarn, hand washed.</p><button type="button" class="add">Add doll to bag</button></li>
+        <li data-kind="play"><img src="img/guitar.jpg" alt="Red semi-hollow electric guitar on a stand"><h2>Semi-hollow guitar</h2><p class="price">₦285,000</p><p>New strings, small chip near the jack.</p><button type="button" class="add">Add guitar to bag</button></li>
+        <li data-kind="home"><img src="img/lamp.jpg" alt="Clear bulb hanging from a black cable"><h2>Cable lamp</h2><p class="price">₦14,000</p><p>Rewired this year. Bulb included.</p><button type="button" class="add">Add lamp to bag</button></li>
+        <li data-kind="play"><img src="img/tablet.jpg" alt="Tablet leaning on a stand in the evening"><h2>Tablet and stand</h2><p class="price">₦162,000</p><p>Battery holds 91 percent of new.</p><button type="button" class="add">Add tablet to bag</button></li>
+        <li data-kind="home"><img src="img/flowers.jpg" alt="Purple asters growing by a brick border"><h2>Aster cuttings</h2><p class="price">₦3,200</p><p>Three rooted cuttings, posted damp.</p><button type="button" class="add">Add asters to bag</button></li>
+        <li data-kind="play"><img src="img/bricks.jpg" alt="Rows of small toy figures on a pegboard"><h2>Toy figures, box of 40</h2><p class="price">₦21,000</p><p>Mixed sets. Washed and counted.</p><button type="button" class="add">Add figures to bag</button></li>
+      </ul>
+    </section>
+
+    <section class="questions">
+      <h2>Before you buy</h2>
+      <details><summary>What does "checked" mean?</summary><p>We switch it on, open every seam and drawer, and write down anything that is not perfect.</p></details>
+      <details><summary>How long does delivery take?</summary><p>Two working days inside Lagos and Abuja, four days everywhere else.</p></details>
+      <details><summary>Can I sell you something?</summary><p>Yes. Send three photos in daylight and we will make an offer the same day.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot"><p>Second Shelf is a sample shop made for testing. Nothing here is for sale.</p></footer>
+  <script src="vendor/jquery.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

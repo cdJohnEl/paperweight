@@ -1,0 +1,1 @@
+{let d=[...document.querySelectorAll(".plan details")];save.onclick=()=>{let s=save.ariaPressed!="true";save.ariaPressed=s;save.textContent=s?"Saved":"Save guide"};d.forEach(e=>e.firstChild.onclick=()=>d.forEach(o=>o!=e&&(o.open=!1)))}

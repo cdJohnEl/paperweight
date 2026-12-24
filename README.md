@@ -1,0 +1,91 @@
+# Paperweight
+
+**A Bittensor subnet that pays for lighter web pages.** Heavy pages cost visitors money and time, and optimisers have to be cautious because nobody checks each result. On Paperweight, miners compete to make a page as light as they can, and a real browser checks every answer. If a visitor could notice any difference, the miner earns nothing.
+
+![The same shop page before and after, with its weight at each step](docs/demo.webp)
+
+| Sample page | Original | Free tool | Reference miner | Second miner |
+|---|---|---|---|---|
+| Shop | 1.93 MB | 1.22 MB | 233 KB | **163 KB** |
+| Travel guide | 3.43 MB | 2.13 MB | 661 KB | **591 KB** |
+| Race sign-up | 1.78 MB | 1.03 MB | 376 KB | **305 KB** |
+
+These come from one sample round on one machine, on three pages we made for testing. The "free tool" is what a site can already do for itself with one command, and miners are only paid for what they save beyond it. The second miner is the first one's answer with its scripts [rewritten by hand](examples/by-hand).
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant M as Miner
+    participant C as Chain
+    participant V as Validator
+    M->>M: make each page lighter
+    M->>C: lock one hash, tied to its own hotkey
+    Note over C: lock closes at block 240 of 360
+    C->>V: hash of block 243 fixes the screens and the presses
+    M->>V: publish the locked files
+    V->>V: open both pages in Chromium, look, press, look again
+    V->>V: weigh what passed, one winner per page
+    V->>C: set weights, burn what was not earned
+```
+
+- **Nobody knows the checks in advance.** Screen sizes and button presses come from a block that does not exist yet when answers are locked. Validators have no secret to leak.
+- **Same page or nothing.** Words, links, form fields, screen reader output, layout and looks all have to match, before and after the page is used. Looks are judged on the worst 8 by 8 pixel tile, not the average.
+- **Paid only for progress.** The bar is the free tool or the best earlier answer, whichever is lighter. If nobody beats it, that share is burned.
+
+The full mechanism, the attacks we tried and what is still unsolved are in [docs/mechanism.md](docs/mechanism.md). Who pays for this is in [docs/go-to-market.md](docs/go-to-market.md).
+
+## Try it
+
+Needs Python 3.10 or newer.
+
+```bash
+git clone https://github.com/cdJohnEl/paperweight && cd paperweight
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+playwright install --with-deps chromium
+
+paperweight lighten pages/second-shelf /tmp/lighter     # the reference miner, a few minutes
+paperweight weigh pages/second-shelf /tmp/lighter       # the judge
+pytest                                                  # includes every cheat, about two minutes
+python -m http.server -d site 8000                      # the demo page
+```
+
+Now try to cheat: change one digit in `/tmp/lighter/index.html` and weigh it again.
+
+Chromium's sandbox is on, because miners' pages are untrusted. Inside a container that runs as root it cannot start; there, and only for pages you trust, set `PAPERWEIGHT_NO_SANDBOX=1`.
+
+## Run it on a subnet
+
+```bash
+paperweight miner     --netuid N --network test --wallet W --hotkey H --url http://YOUR_PUBLIC_IP:8080
+paperweight validator --netuid N --network test --wallet W --hotkey H
+```
+
+Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittensor.com/docs/guides/channel-commitments) and are read as of the lock block.
+
+## What is real today
+
+| Part | State |
+|---|---|
+| Judge, scoring, burn, reference miner | Working and tested |
+| Lock, reveal and verification | Working and tested without a chain |
+| Six cheats | Built and rejected, in the tests and on the demo page |
+| Chain adapter (`paperweight/chain.py`) | Written against SDK 11, **not yet run on a live chain** |
+| Testnet NetUID | Not registered yet |
+| Payment in Gamma, customer API | Planned |
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `paperweight/judge.py`, `render.py`, `look.py`, `probes.py` | The judge: draw checks, open pages, compare |
+| `paperweight/scoring.py`, `validator.py` | Winners, bar, burn, weights |
+| `paperweight/protocol.py`, `chain.py` | Locks, reveals, Bittensor |
+| `paperweight/miner.py`, `baseline.py`, `cheats.py` | Reference miner, free tool, attacks |
+| `pages/` | Three sample pages |
+| `site/` | The demo page and the sample round's files |
+
+## Credits
+
+Everything here was written during the 2026 Bittensor Global Hackathon, with Claude Code as the coding assistant. Sample photos come from the [CLIC 2025](https://clic2025.compression.cc/) set (Unsplash License) and [GB82](https://github.com/imazen/codec-corpus) (CC0). The sample pages use Bootstrap and jQuery (MIT) and open fonts (SIL OFL). Code is MIT licensed.

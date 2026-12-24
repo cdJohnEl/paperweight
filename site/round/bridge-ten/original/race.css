@@ -1,0 +1,34 @@
+@font-face { font-family: "Barlow C"; src: url("fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Barlow C"; src: url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Barlow C"; src: url("fonts/barlow-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+body { font-family: "Barlow C", sans-serif; font-weight: 500; font-size: 22px; line-height: 1.35; color: #14213d; background: #fff; margin: 0; }
+h1, h2 { font-weight: 800; margin: 0; }
+.start { position: relative; }
+.start img { width: 100%; height: 560px; object-fit: cover; display: block; }
+.over { background: #ffc300; padding: 28px 5vw; }
+.over h1 { font-size: 110px; line-height: .86; letter-spacing: -.01em; }
+.over p { font-size: 28px; margin: 12px 0 0; max-width: 34ch; }
+.enter { display: grid; grid-template-columns: 1fr 1fr; }
+.waves { padding: 48px 5vw; }
+.waves h2, form h2, .route h2 { font-size: 46px; line-height: 1; margin-bottom: 18px; }
+[role="tab"] { border: 0; background: #e3e8f2; padding: 10px 18px; font-weight: 700; color: #14213d; }
+[role="tab"][aria-selected="true"] { background: #14213d; color: #fff; }
+.wave[hidden] { display: none; }
+.time { font-size: 96px; font-weight: 800; line-height: 1; margin: 20px 0 4px; }
+.wave p { margin-bottom: 0; }
+form { background: #14213d; color: #fff; padding: 48px 5vw; }
+form label { display: block; margin: 0 0 4px; }
+form input[type="text"] { display: block; width: 100%; border: 0; padding: 10px 12px; margin-bottom: 16px; }
+.tick { display: flex; gap: 10px; align-items: center; }
+.tick input { width: 22px; height: 22px; }
+.fee { font-size: 30px; font-weight: 700; margin: 18px 0; }
+form button { border: 0; background: #ffc300; color: #14213d; font-weight: 700; padding: 12px 26px; }
+#reply { min-height: 30px; margin: 14px 0 0; }
+.route { padding: 56px 5vw; }
+.views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.views figure { margin: 0; }
+.views img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.views figcaption { margin-top: 8px; }
+footer { padding: 22px 5vw; background: #e3e8f2; }
+footer p { margin: 0; }
+@media (max-width: 780px) { .start img { height: 340px; } .over h1 { font-size: 76px; } .over p { font-size: 24px; } .enter, .views { grid-template-columns: 1fr; } }

@@ -1,0 +1,52 @@
+@font-face { font-family: "Bricolage"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Instrument"; src: url("fonts/instrument.woff2") format("woff2"); font-weight: 400 700; }
+
+:root { --ink: #1c2b2a; --leaf: #1f6b57; --paper: #ffffff; --mist: #e6efec; --sun: #f6c445; }
+body { font-family: "Instrument", sans-serif; color: var(--ink); background: var(--paper); margin: 0; }
+h1, h2, .brand, .price { font-family: "Bricolage", sans-serif; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 18px 5vw; }
+.brand { font-size: 26px; font-weight: 800; color: var(--leaf); text-decoration: none; }
+.top nav { display: flex; gap: 20px; flex: 1; }
+.top nav a { color: var(--ink); text-decoration: none; }
+.bag { border: 0; background: var(--sun); border-radius: 999px; padding: 10px 18px; font-weight: 600; }
+
+/* intro */
+.intro { display: grid; grid-template-columns: 1.2fr 1fr; background: var(--mist); }
+.intro img { width: 100%; height: 420px; object-fit: cover; display: block; }
+.intro div { padding: 48px 5vw 48px 48px; align-self: center; }
+.intro h1 { font-size: 46px; line-height: 1.04; font-weight: 700; margin: 0 0 16px; }
+.intro p { font-size: 18px; max-width: 42ch; margin: 0; }
+
+/* shop */
+.filters { display: flex; gap: 10px; padding: 32px 5vw 8px; }
+.filters button { border: 1.5px solid var(--leaf); background: none; color: var(--leaf); border-radius: 999px; padding: 8px 18px; }
+.filters button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+.grid { list-style: none; margin: 0; padding: 20px 5vw 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 28px; }
+.grid li[hidden] { display: none; }
+.grid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 14px; }
+.grid h2 { font-size: 21px; font-weight: 600; margin: 14px 0 2px; }
+.grid p { margin: 0 0 6px; }
+.price { font-size: 19px; color: var(--leaf); font-weight: 700; }
+.add { border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 16px; margin-top: 4px; }
+.add.done { background: var(--leaf); }
+
+/* questions */
+.questions { background: var(--mist); padding: 44px 5vw; }
+.questions h2 { font-size: 30px; margin: 0 0 12px; }
+.questions details { padding: 14px 0; border-top: 1px solid #b9ccc6; max-width: 70ch; }
+.questions summary { font-weight: 600; }
+.questions details p { margin: 10px 0 0; }
+.foot { padding: 28px 5vw; }
+.foot p { margin: 0; }
+
+@media (max-width: 760px) {
+  .top nav { order: 3; flex-basis: 100%; }
+  .bag { margin-left: auto; }
+  .intro { grid-template-columns: 1fr; }
+  .intro img { height: 240px; }
+  .intro div { padding: 28px 5vw; }
+  .intro h1 { font-size: 34px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
+}

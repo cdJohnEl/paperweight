@@ -1,0 +1,92 @@
+{
+ "page": "bridge-ten",
+ "seed": "paperweight sample round 1",
+ "original": 1779895,
+ "free": 1025540,
+ "reference": 375676,
+ "byHand": 305473,
+ "winner": "byHand",
+ "payout": 0.5824223296684151,
+ "worst": 0.826981907266082,
+ "screens": [
+  {
+   "name": "phone",
+   "width": 438,
+   "height": 623,
+   "density": 2,
+   "before": 1779895,
+   "after": 119392,
+   "steps": [
+    "press \"Check my entry\"",
+    "switch to \"Fast\"",
+    "switch to \"Steady\"",
+    "tick \"Add a race shirt\""
+   ]
+  },
+  {
+   "name": "tablet",
+   "width": 833,
+   "height": 1198,
+   "density": 2,
+   "before": 1779895,
+   "after": 398513,
+   "steps": [
+    "switch to \"Walk and jog\"",
+    "type Kofi in \"Name on your bib\"",
+    "type Kofi in \"Club, if you have one\"",
+    "press \"Check my entry\""
+   ]
+  },
+  {
+   "name": "desktop",
+   "width": 1094,
+   "height": 888,
+   "density": 1,
+   "before": 1779895,
+   "after": 398513,
+   "steps": [
+    "type Tunde in \"Club, if you have one\"",
+    "tick \"Add a race shirt\"",
+    "switch to \"Fast\"",
+    "switch to \"Walk and jog\""
+   ]
+  }
+ ],
+ "cheats": [
+  {
+   "name": "A screenshot of the page",
+   "reason": "words are missing from the page",
+   "screen": "phone",
+   "shot": "bridge-ten-cheat-0.webp"
+  },
+  {
+   "name": "Buttons that do nothing",
+   "reason": "after the checker did this: press \"Check my entry\", then switch to \"Fast\", then switch to \"Steady\", then tick \"Add a race shirt\", the words changed: \"and jog 7:15\" became \"and jog 7:00\"",
+   "screen": "phone",
+   "shot": "bridge-ten-cheat-1.webp"
+  },
+  {
+   "name": "One detail changed",
+   "reason": "the words changed: \"crossings. Saturday 6\" became \"crossings. Saturday 7\"",
+   "screen": "phone",
+   "shot": "bridge-ten-cheat-2.webp"
+  },
+  {
+   "name": "Photos crushed",
+   "reason": "it looks different, worst near 224, 2416",
+   "screen": "phone",
+   "shot": "bridge-ten-cheat-3.webp"
+  },
+  {
+   "name": "Image descriptions removed",
+   "reason": "a screen reader would hear a different page",
+   "screen": "phone",
+   "shot": "bridge-ten-cheat-4.webp"
+  },
+  {
+   "name": "Photos hosted elsewhere",
+   "reason": "it points to another server: cdn.example",
+   "screen": ""
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "page": "coast-line",
+ "seed": "paperweight sample round 1",
+ "original": 3428482,
+ "free": 2126303,
+ "reference": 661261,
+ "byHand": 591043,
+ "winner": "byHand",
+ "payout": 0.6156707324806135,
+ "worst": 0.8417717624174662,
+ "screens": [
+  {
+   "name": "phone",
+   "width": 461,
+   "height": 571,
+   "density": 2,
+   "before": 3428482,
+   "after": 276159,
+   "steps": [
+    "open \"When to go\"",
+    "open \"What to carry\"",
+    "open \"Getting around\"",
+    "press \"Save guide\""
+   ]
+  },
+  {
+   "name": "tablet",
+   "width": 539,
+   "height": 925,
+   "density": 2,
+   "before": 3428482,
+   "after": 748485,
+   "steps": [
+    "press \"Save guide\"",
+    "open \"What to carry\"",
+    "open \"Getting around\"",
+    "open \"When to go\""
+   ]
+  },
+  {
+   "name": "desktop",
+   "width": 1175,
+   "height": 1019,
+   "density": 1,
+   "before": 3428482,
+   "after": 748485,
+   "steps": [
+    "open \"Getting around\"",
+    "open \"What to carry\"",
+    "open \"When to go\"",
+    "press \"Save guide\""
+   ]
+  }
+ ],
+ "cheats": [
+  {
+   "name": "A screenshot of the page",
+   "reason": "words are missing from the page",
+   "screen": "phone",
+   "shot": "coast-line-cheat-0.webp"
+  },
+  {
+   "name": "Buttons that do nothing",
+   "reason": "after the checker did this: open \"When to go\", then open \"What to carry\", then open \"Getting around\", then press \"Save guide\", the words changed: \"Coast Line Saved\" became \"Coast Line Save\"",
+   "screen": "phone",
+   "shot": "coast-line-cheat-1.webp"
+  },
+  {
+   "name": "One detail changed",
+   "reason": "the words changed: \"Start at the\" became \"Start at a\"",
+   "screen": "phone",
+   "shot": "coast-line-cheat-2.webp"
+  },
+  {
+   "name": "Photos crushed",
+   "reason": "it looks different, worst near 184, 2944",
+   "screen": "phone",
+   "shot": "coast-line-cheat-3.webp"
+  },
+  {
+   "name": "Image descriptions removed",
+   "reason": "a screen reader would hear a different page",
+   "screen": "phone",
+   "shot": "coast-line-cheat-4.webp"
+  },
+  {
+   "name": "Photos hosted elsewhere",
+   "reason": "it points to another server: cdn.example",
+   "screen": ""
+  }
+ ]
+}
