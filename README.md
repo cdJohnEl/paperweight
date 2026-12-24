@@ -2,6 +2,8 @@
 
 **A Bittensor subnet that pays for lighter web pages.** Heavy pages cost visitors money and time, and optimisers have to be cautious because nobody checks each result. On Paperweight, miners compete to make a page as light as they can, and a real browser checks every answer. If a visitor could notice any difference, the miner earns nothing.
 
+[See it live](https://paperweight-zeta.vercel.app)
+
 ![The same shop page before and after, with its weight at each step](docs/demo.webp)
 
 | Sample page | Original | Free tool | Reference miner | Second miner |
