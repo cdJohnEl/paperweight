@@ -18,8 +18,6 @@ from .render import BrowserHost
 from .scoring import to_weights
 from .validator import Answer, Validator
 
-POLL = 12  # seconds, one block
-
 
 def load_pages(root: str) -> dict[str, Bundle]:
     return {p.name: Bundle.from_dir(p) for p in sorted(Path(root).iterdir()) if (p / "index.html").exists()}
@@ -54,7 +52,7 @@ def _chain(args):
 
     from .chain import Chain
 
-    return Chain(args.netuid, args.network, bt.Wallet(name=args.wallet, hotkey=args.hotkey))
+    return Chain(args.netuid, args.network, bt.Wallet(args.wallet, args.hotkey, args.wallet_path))
 
 
 def run_miner(args) -> int:
@@ -66,8 +64,11 @@ def run_miner(args) -> int:
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     me = chain.wallet.hotkey.ss58_address
-    with BrowserHost() as host:
-        answers = {p: a for p, b in pages.items() if (a := mine(host, b, p, log=print))}
+    if args.answers:
+        answers = {p: b for p, b in load_pages(args.answers).items() if p in pages}
+    else:
+        with BrowserHost() as host:
+            answers = {p: a for p, b in pages.items() if (a := mine(host, b, p, log=print))}
     done = -1
     while True:
         clock = Clock.at(chain.block())
@@ -76,7 +77,7 @@ def run_miner(args) -> int:
             chain.lock(Lock(clock.number, digest(raw), args.url))
             print(f"round {clock.number}: locked {digest(raw)[:16]}, opens after block {clock.lock_block}")
             while chain.block() <= clock.lock_block:
-                time.sleep(POLL)
+                time.sleep(chain.block_time)
             folder = public / str(clock.number)
             folder.mkdir(exist_ok=True)
             for page, bundle in answers.items():
@@ -84,9 +85,10 @@ def run_miner(args) -> int:
             (folder / "manifest.json").write_bytes(raw)
             done = clock.number
             if args.once:
-                input("Files are being served. Press Enter to stop.\n")
+                print("Files are being served. Press Ctrl+C to stop.", flush=True)
+                threading.Event().wait()
                 return 0
-        time.sleep(POLL)
+        time.sleep(chain.block_time)
 
 
 def run_validator(args) -> int:
@@ -102,7 +104,7 @@ def run_validator(args) -> int:
         while True:
             clock = Clock.at(chain.block())
             if clock.number == done or chain.block() < clock.seed_block + args.grace:
-                time.sleep(POLL)
+                time.sleep(chain.block_time)
                 continue
             answers: dict[str, list[Answer]] = {p: [] for p in pages}
             for hotkey, (block, lock) in chain.locks(clock).items():
@@ -150,6 +152,7 @@ def main() -> int:
         p.add_argument("--network", default="test")
         p.add_argument("--wallet", default="default")
         p.add_argument("--hotkey", default="default")
+        p.add_argument("--wallet-path", default=str(Path.home() / ".bittensor" / "wallets"))
         p.add_argument("--pages", default="pages")
         p.add_argument("--once", action="store_true", help="stop after one round")
         p.set_defaults(run=run)
@@ -157,6 +160,7 @@ def main() -> int:
             p.add_argument("--url", required=True, help="public address of this miner, such as http://203.0.113.5:8080")
             p.add_argument("--port", type=int, default=8080)
             p.add_argument("--public", default="public")
+            p.add_argument("--answers", help="folder of finished answers, one per page, instead of the reference miner")
         else:
             p.add_argument("--state", default="state")
             p.add_argument("--burn-uid", type=int, default=0, help="UID of the subnet owner")

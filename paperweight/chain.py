@@ -21,6 +21,8 @@ class Chain:
         self.wallet = wallet
         self.sub = bt.Subtensor(os.environ.get("PAPERWEIGHT_ENDPOINT", network))
 
+        self.block_time = float(self.sub.block_time())
+
     def block(self) -> int:
         return self.sub.finalized_block
 

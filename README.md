@@ -62,6 +62,17 @@ paperweight miner     --netuid N --network test --wallet W --hotkey H --url http
 paperweight validator --netuid N --network test --wallet W --hotkey H
 ```
 
+Miners with their own optimiser pass a folder of finished pages with `--answers`.
+
+To see a whole round without a wallet or test funds, use a local chain (Docker, about five minutes):
+
+```bash
+docker run -d -p 9944:9944 ghcr.io/raofoundation/subtensor-localnet:testnet
+python tools/try_local_chain.py
+```
+
+It creates a subnet, registers two miners and a validator, runs one round and prints the weights. In our run the by-hand answer won at 162,989 bytes and got 19% of the weight, with 81% going to the owner's UID to burn. That is by design in a first round: standing builds up at 20% of each round's pay, so one lucky round is not worth much. The script turns off hidden weights, which need an outside randomness service, so that part is not covered.
+
 Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittensor.com/docs/guides/channel-commitments) and are read as of the lock block.
 
 ## What is real today
@@ -69,9 +80,9 @@ Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittenso
 | Part | State |
 |---|---|
 | Judge, scoring, burn, reference miner | Working and tested |
-| Lock, reveal and verification | Working and tested without a chain |
+| Lock, reveal and verification | Working, in tests and on a local chain |
 | Six cheats | Built and rejected, in the tests and on the demo page |
-| Chain adapter (`paperweight/chain.py`) | Written against SDK 11, **not yet run on a live chain** |
+| Chain adapter (`paperweight/chain.py`) | One full round run on a local chain, **not yet on testnet**; hidden weights not tried |
 | Testnet NetUID | Not registered yet |
 | Payment in Gamma, customer API | Planned |
 
