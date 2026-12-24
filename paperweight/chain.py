@@ -7,12 +7,14 @@ They are read *as of the lock block*, so writing a new one later changes nothing
 from __future__ import annotations
 
 import os
+import threading
 
 import bittensor as bt
 
 from .protocol import Clock, Lock
 
 CHANNEL = 80
+_sending = threading.Lock()  # one coldkey can sign for several hotkeys, one transaction at a time
 
 
 class Chain:
@@ -59,6 +61,7 @@ class Chain:
         self._send(bt.SetWeights(netuid=self.netuid, weights={u: w for u, w in weights.items() if w > 0}))
 
     def _send(self, intent) -> None:
-        result = self.sub.execute(intent, self.wallet)
+        with _sending:
+            result = self.sub.execute(intent, self.wallet)
         if not result.success:
             raise RuntimeError(f"the chain refused {intent.op}: {result}")

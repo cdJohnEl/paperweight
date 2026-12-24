@@ -70,10 +70,12 @@ To see a whole round without a wallet or test funds, use a local chain (Docker, 
 
 ```bash
 docker run -d -p 9944:9944 ghcr.io/raofoundation/subtensor-localnet:testnet
-python tools/try_local_chain.py
+python tools/first_round.py --network local
 ```
 
-It creates a subnet, registers two miners and a validator, runs one round and prints the weights. In our run the by-hand answer won at 162,989 bytes and got 19% of the weight, with 81% going to the owner's UID to burn. That is by design in a first round: standing builds up at 20% of each round's pay, so one lucky round is not worth much. The script turns off hidden weights, which need an outside randomness service, so that part is not covered.
+It creates a subnet, registers two miners, runs one round on all three pages and prints the weights. In our run the by-hand answers won every page and got 14.5% of the weight, with 85.5% going to the owner's UID to burn. That is by design in a first round: standing builds up at 20% of each round's pay, so one lucky round is not worth much. The script turns off hidden weights on the local chain, because they need an outside randomness service.
+
+The same script sets up the public test network: see [docs/testnet.md](docs/testnet.md).
 
 Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittensor.com/docs/guides/channel-commitments) and are read as of the lock block.
 
@@ -84,7 +86,7 @@ Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittenso
 | Judge, scoring, burn, reference miner | Working and tested |
 | Lock, reveal and verification | Working, in tests and on a local chain |
 | Six cheats | Built and rejected, in the tests and on the demo page |
-| Chain adapter (`paperweight/chain.py`) | One full round run on a local chain, **not yet on testnet**; hidden weights not tried |
+| Chain adapter (`paperweight/chain.py`) | One full round run on a local chain, **not yet on testnet**; hidden weights sent, but not yet seen revealed |
 | Testnet NetUID | Not registered yet |
 | Payment in Gamma, customer API | Planned |
 

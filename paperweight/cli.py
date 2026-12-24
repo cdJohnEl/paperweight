@@ -55,9 +55,9 @@ def _chain(args):
     return Chain(args.netuid, args.network, bt.Wallet(args.wallet, args.hotkey, args.wallet_path))
 
 
-def run_miner(args) -> int:
+def run_miner(args, chain=None) -> int:
     """Answer every page, lock the hash, and publish the files once the lock has closed."""
-    chain, pages, public = _chain(args), load_pages(args.pages), Path(args.public)
+    chain, pages, public = chain or _chain(args), load_pages(args.pages), Path(args.public)
     public.mkdir(parents=True, exist_ok=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(public))
     server = http.server.ThreadingHTTPServer(("0.0.0.0", args.port), handler)
@@ -91,9 +91,9 @@ def run_miner(args) -> int:
         time.sleep(chain.block_time)
 
 
-def run_validator(args) -> int:
+def run_validator(args, chain=None) -> int:
     """Wait for the seed block, open the locks, judge, and set weights."""
-    chain, pages, state = _chain(args), load_pages(args.pages), Path(args.state)
+    chain, pages, state = chain or _chain(args), load_pages(args.pages), Path(args.state)
     fetch = Fetcher(allow_private=args.allow_private).get
     with BrowserHost() as host:
         validator = Validator(host, pages)
