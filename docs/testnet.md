@@ -1,6 +1,6 @@
 # Put Paperweight on the test network
 
-You need a wallet with about 6 test TAO. It takes about two hours, almost all of it waiting.
+You need a wallet with about 4 test TAO: 1 for the subnet and the rest for two miners. The [faucet](https://taoswap.org/testnet-faucet) gives 2 a day. With less than 4, the script waits for the price of a miner's place to fall, which it does by half about every 72 minutes. It takes about two hours, almost all of it waiting.
 
 **1. Get the code and its browser.** On Windows, use an Ubuntu window (WSL):
 

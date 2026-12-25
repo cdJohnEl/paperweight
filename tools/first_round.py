@@ -33,6 +33,7 @@ from paperweight.protocol import ROUND, Clock
 ROOT = Path(__file__).parent.parent
 MINERS = {"reference": 8091, "by-hand": 8092}
 ROOM = 60  # blocks needed before the lock closes
+SPARE = 0.15  # TAO kept for the stake and fees
 
 
 def send(sub: bt.Subtensor, intent, w: bt.Wallet, tries: int = 1) -> None:
@@ -80,6 +81,22 @@ def create_subnet(sub: bt.Subtensor, owner: bt.Wallet, ask: bool) -> int:
     return netuid
 
 
+def wait_for_price(sub: bt.Subtensor, netuid: int, owner: bt.Wallet) -> None:
+    """A new subnet starts with a high miner price, which halves about every 360 blocks."""
+    told = False
+    while True:
+        price, funds = sub.subnets.burn(netuid), sub.balances.get(owner.coldkeypub.ss58_address)
+        if price.tao * 1.05 + SPARE <= funds.tao:
+            return
+        if not told:
+            print(
+                f"A miner's place costs {price} and the wallet holds {funds}. Waiting for the price to fall.",
+                flush=True,
+            )
+            told = True
+        time.sleep(sub.block_time())
+
+
 def registered(sub: bt.Subtensor, netuid: int) -> dict[str, object]:
     """Everyone on the subnet, by hotkey."""
     return {n.hotkey: n for n in sub.subnets.metagraph(netuid=netuid, commitments=False).neurons}
@@ -92,7 +109,7 @@ def main() -> None:
     parser.add_argument("--hotkey", default="owner")
     parser.add_argument("--wallet-path", default=str(Path.home() / ".bittensor" / "wallets"))
     parser.add_argument("--netuid", type=int, help="use a subnet this wallet already owns")
-    parser.add_argument("--stake", type=float, default=1.0, help="TAO to stake on the validator")
+    parser.add_argument("--stake", type=float, default=0.1, help="TAO to stake on the validator")
     args = parser.parse_args()
 
     sub, (owner, miners) = bt.Subtensor(os.environ.get("PAPERWEIGHT_ENDPOINT", args.network)), open_wallets(args)
@@ -101,6 +118,7 @@ def main() -> None:
     here = registered(sub, netuid)
     for w in miners.values():
         if w.hotkey.ss58_address not in here:
+            wait_for_price(sub, netuid, owner)
             send(sub, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w, tries=30)
     if not sub.subnets.subnet_hyperparameters(netuid)["subnet_is_active"]:
         send(sub, bt.StartCall(netuid=netuid), owner, tries=30)
