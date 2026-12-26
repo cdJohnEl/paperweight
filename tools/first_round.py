@@ -25,6 +25,7 @@ from types import SimpleNamespace
 
 import bittensor as bt
 from bittensor.sp_core import Keypair
+from subnet_slot import create_subnet
 
 from paperweight import cli
 from paperweight.chain import Chain
@@ -70,17 +71,6 @@ def open_wallets(args) -> tuple[bt.Wallet, dict[str, bt.Wallet]]:
     return owner, miners
 
 
-def create_subnet(sub: bt.Subtensor, owner: bt.Wallet, ask: bool) -> int:
-    price, funds = sub.subnets.subnet_registration_cost(), sub.balances.get(owner.coldkeypub.ss58_address)
-    print(f"A new subnet costs {price}. This wallet holds {funds}.")
-    if ask and input("Create it? Type yes: ").strip().lower() != "yes":
-        raise SystemExit("Nothing was spent.")
-    send(sub, bt.RegisterSubnet(hotkey_ss58=owner.hotkey.ss58_address), owner)
-    netuid = max(sub.neurons.netuids_for_hotkey(owner.hotkey.ss58_address))
-    print(f"\n    NetUID {netuid}\n", flush=True)
-    return netuid
-
-
 def wait_for_price(sub: bt.Subtensor, netuid: int, owner: bt.Wallet) -> None:
     """A new subnet starts with a high miner price, which halves about every 360 blocks."""
     told = False
@@ -112,8 +102,12 @@ def main() -> None:
     parser.add_argument("--stake", type=float, default=0.1, help="TAO to stake on the validator")
     args = parser.parse_args()
 
-    sub, (owner, miners) = bt.Subtensor(os.environ.get("PAPERWEIGHT_ENDPOINT", args.network)), open_wallets(args)
-    netuid = args.netuid or create_subnet(sub, owner, ask=args.network == "test")
+    def connect() -> bt.Subtensor:
+        return bt.Subtensor(os.environ.get("PAPERWEIGHT_ENDPOINT", args.network))
+
+    owner, miners = open_wallets(args)
+    netuid = args.netuid or create_subnet(connect, owner, ask=args.network == "test")
+    sub = connect()
 
     here = registered(sub, netuid)
     for w in miners.values():
