@@ -41,8 +41,8 @@ dd { margin: 0; font-family: Anybody, sans-serif; font-size: clamp(40px, 4.6vw, 
 .won dt { color: var(--needle); font-weight: 700; }
 #open a + a { margin-left: 20px; }
 
-.checks, .cheats, .round { padding-block: 72px 0; }
-.checks > p, .cheats > p { margin: 14px 0 26px; }
+.checks, .cheats, .round, .live { padding-block: 72px 0; }
+.checks > p, .cheats > p, .live > p { margin: 14px 0 26px; }
 #steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 #steps h3 { margin-bottom: 2px; }
 #steps ol { margin: 10px 0 0; padding-left: 1.2em; }
