@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 
 import bittensor as bt
 
 from .protocol import Clock, Lock
 
 CHANNEL = 80
+TRIES = 10  # blocks to keep trying to send a round's weights
 _sending = threading.Lock()  # one coldkey can sign for several hotkeys, one transaction at a time
 
 
@@ -58,7 +60,15 @@ class Chain:
         return found
 
     def set_weights(self, weights: dict[int, float]) -> None:
-        self._send(bt.SetWeights(netuid=self.netuid, weights={u: w for u, w in weights.items() if w > 0}))
+        intent = bt.SetWeights(netuid=self.netuid, weights={u: w for u, w in weights.items() if w > 0})
+        for left in reversed(range(TRIES)):
+            try:
+                return self._send(intent)
+            except (RuntimeError, OSError, bt.BittensorError) as e:
+                if not left:
+                    raise
+                print(f"The weights did not go in. Trying again. {e}", flush=True)
+                time.sleep(self.block_time)
 
     def _send(self, intent) -> None:
         with _sending:

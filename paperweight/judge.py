@@ -101,8 +101,18 @@ class Judge:
         self.host = host
         self.original = original
         self.screens: list[Screen] = screens(block_hash, page_id)
-        self.reference: list[Visit] = [host.visit(original, s) for s in self.screens]
+        self.reference: list[Visit] = [self._visit(original, s) for s in self.screens]
         self.walks = [s.steps(v.controls) for s, v in zip(self.screens, self.reference)]
+
+    def _visit(self, bundle: Bundle, screen: Screen, *how) -> Visit:
+        """A failed visit gets a second try, so one hiccup on this computer does not decide anything."""
+        try:
+            visit = self.host.visit(bundle, screen, *how)
+            if visit.stuck is None:
+                return visit
+        except Error:
+            pass
+        return self.host.visit(bundle, screen, *how)
 
     @property
     def original_bytes(self) -> int:
@@ -122,7 +132,7 @@ class Judge:
         for screen, reference, walk in zip(self.screens, self.reference, self.walks):
             out.screen = screen.name
             try:
-                visit = self.host.visit(bundle, screen, walk)
+                visit = self._visit(bundle, screen, walk, reference.limit)
             except Error as e:
                 return self._fail(out, f"the page did not load: {str(e).splitlines()[0][:120]}")
             out.visits.append(visit)

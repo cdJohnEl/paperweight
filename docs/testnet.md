@@ -18,7 +18,7 @@ playwright install --with-deps chromium
 python tools/first_round.py --network test --wallet paperweight --hotkey owner
 ```
 
-It asks for your wallet password, shows the price of a subnet, and spends nothing until you type `yes`.
+It first checks that your computer can judge a page, which can take a few minutes. Then it asks for your wallet password, shows the price of a subnet, and spends nothing until you type `yes`.
 
 The test network accepts one new subnet about every 2.4 hours, from anyone, and other people want the slots too. So the script tells you when the next one opens, sends right at that moment, and tries the next one if somebody else gets there first. Missing a slot costs nothing. It never pays more than the price you said yes to, and never pays twice. Once it has the subnet, it registers two miners and starts the round.
 

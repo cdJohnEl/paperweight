@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from playwright.sync_api import Error
+
 from .baseline import free_tool
 from .bundle import Bundle
 from .judge import Judge, Verdict
@@ -58,8 +60,19 @@ class Validator:
         return PageReport(result, judge.original_bytes, free.bytes if free.ok else 0, verdicts)
 
     def run_round(self, answers: dict[str, list[Answer]], block_hash: str) -> tuple[dict[str, PageReport], float]:
-        """Judge every page, update the standing, and return the reports and the burned share."""
-        reports = {p: self.judge_page(p, answers.get(p, []), block_hash) for p in self.pages}
+        """Judge every page, update the standing, and return the reports and the burned share.
+
+        A page whose original this computer cannot open is left out, and the others share the round.
+        With no page judged at all, the standing stays as it was.
+        """
+        reports: dict[str, PageReport] = {}
+        for p in self.pages:
+            try:
+                reports[p] = self.judge_page(p, answers.get(p, []), block_hash)
+            except Error as e:
+                print(f"{p}: left out of this round, the browser could not open the original. {e}")
+        if not reports:
+            return {}, 0.0
         shares, burned = round_shares([r.result for r in reports.values()])
         self.standing = carry(self.standing, shares)
         return reports, burned

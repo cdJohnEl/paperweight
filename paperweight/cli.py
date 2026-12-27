@@ -114,6 +114,12 @@ def run_validator(args, chain=None) -> int:
                 except Unopened as e:
                     print(f"{hotkey[:8]}: {e}")
             reports, burned = validator.run_round(answers, chain.block_hash(clock.seed_block))
+            if not reports:
+                print(f"round {clock.number}: no page could be judged, so no weights were set")
+                done = clock.number
+                if args.once:
+                    return 1
+                continue
             for page, r in reports.items():
                 won = f"{r.result.winner.hotkey[:8]} at {r.result.winner.bytes:,}" if r.result.winner else "nobody"
                 print(f"round {clock.number} {page}: bar {r.result.bar:,}, won by {won}")

@@ -25,11 +25,15 @@ from types import SimpleNamespace
 
 import bittensor as bt
 from bittensor.sp_core import Keypair
+from playwright.sync_api import Error
 from subnet_slot import create_subnet
 
 from paperweight import cli
+from paperweight.bundle import Bundle
 from paperweight.chain import Chain
+from paperweight.judge import Judge
 from paperweight.protocol import ROUND, Clock
+from paperweight.render import BrowserHost
 
 ROOT = Path(__file__).parent.parent
 MINERS = {"reference": 8091, "by-hand": 8092}
@@ -87,6 +91,22 @@ def wait_for_price(sub: bt.Subtensor, netuid: int, owner: bt.Wallet) -> None:
         time.sleep(sub.block_time())
 
 
+def check_browser() -> None:
+    """Judge one page before anything else, so a browser problem shows now and not an hour into the round."""
+    print("Checking that this computer can judge a page. This can take a few minutes.", flush=True)
+    start, page = time.monotonic(), "bridge-ten"
+    try:
+        with BrowserHost() as host:
+            judge = Judge(host, Bundle.from_dir(ROOT / "pages" / page), "practice", page)
+            verdict = judge.judge(Bundle.from_dir(ROOT / "site" / "round" / page / "by-hand"))
+    except Error as e:
+        raise SystemExit(f"The browser does not work on this computer yet. Nothing was sent or spent.\n{e}") from None
+    if not verdict.ok:
+        raise SystemExit(f"A good answer was rejected here: {verdict.reason}. Nothing was sent or spent.")
+    slowest = max(v.slowest for v in judge.reference) / 1000
+    print(f"ok   browser, {time.monotonic() - start:.0f} seconds, slowest step {slowest:.1f}", flush=True)
+
+
 def registered(sub: bt.Subtensor, netuid: int) -> dict[str, object]:
     """Everyone on the subnet, by hotkey."""
     return {n.hotkey: n for n in sub.subnets.metagraph(netuid=netuid, commitments=False).neurons}
@@ -105,6 +125,7 @@ def main() -> None:
     def connect() -> bt.Subtensor:
         return bt.Subtensor(os.environ.get("PAPERWEIGHT_ENDPOINT", args.network))
 
+    check_browser()
     owner, miners = open_wallets(args)
     netuid = args.netuid or create_subnet(connect, owner, ask=args.network == "test")
     sub = connect()
@@ -148,7 +169,8 @@ def main() -> None:
         threading.Thread(target=cli.run_miner, args=(options, chain), daemon=True).start()
 
     options = SimpleNamespace(**common, state=str(work / "state"), burn_uid=0, grace=10, allow_private=True)
-    cli.run_validator(options, Chain(netuid, args.network, owner))
+    if cli.run_validator(options, Chain(netuid, args.network, owner)):
+        raise SystemExit(1)
 
     names = {w.hotkey.ss58_address: n for n, w in {"owner, burned": owner, **miners}.items()}
     uids = {n.uid: names.get(hotkey, "someone else") for hotkey, n in registered(sub, netuid).items()}

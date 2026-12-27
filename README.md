@@ -86,7 +86,7 @@ Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittenso
 | Judge, scoring, burn, reference miner | Working and tested |
 | Lock, reveal and verification | Working, in tests and on a local chain |
 | Six cheats | Built and rejected, in the tests and on the demo page |
-| Chain adapter (`paperweight/chain.py`) | One full round run on a local chain; the first testnet round is running; hidden weights sent, but not yet seen revealed |
+| Chain adapter (`paperweight/chain.py`) | One full round run on a local chain; on testnet, both miners' locks are on chain but no weights yet; hidden weights sent, but not yet seen revealed |
 | Testnet NetUID | **795**, registered at block 8747173 and active, with two miners |
 | Payment in Gamma, customer API | Planned |
 

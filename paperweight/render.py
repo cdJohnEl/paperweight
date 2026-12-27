@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import posixpath
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import unquote, urlsplit
 
@@ -18,15 +21,20 @@ from .probes import Control, Screen, Step
 
 ORIGIN = "https://page.test"
 ROLES = ("button", "tab", "checkbox", "radio", "textbox", "combobox")
+
+# Milliseconds for any one thing the browser does with a page. The original gets as long as a slow computer
+# may need. A submission gets a limit set by how long the original took on the same computer: see `Visit.limit`.
+PATIENT = 60_000
 STEP_TIMEOUT = 2500
-LOAD_TIMEOUT = 15000
+LOAD_TIMEOUT = 15_000
+SLACK = 3
 
 FACTS = """() => {
   const meta = {};
   for (const m of document.querySelectorAll('meta[name],meta[property]'))
     meta[m.getAttribute('name') || m.getAttribute('property')] = m.content;
   const canonical = document.querySelector('link[rel=canonical]');
-  return {
+  return JSON.stringify({
     title: document.title,
     lang: document.documentElement.lang,
     meta,
@@ -35,9 +43,10 @@ FACTS = """() => {
     links: [...document.links].map(a => [a.innerText.trim(), a.getAttribute('href')]),
     fields: [...document.querySelectorAll('input,select,textarea')].map(e =>
       [e.type, e.name, e.value, !!e.checked, e.required]),
-  };
+  });
 }"""
 
+# Run with wait_for_function, which stops waiting for a page that hangs. evaluate would wait for ever.
 SETTLE = """async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
@@ -48,6 +57,7 @@ SETTLE = """async () => {
     i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; })));
   scrollTo(0, 0);
   await wait(60);
+  return true;
 }"""
 
 
@@ -69,6 +79,12 @@ class Visit:
     strays: list[str] = field(default_factory=list)  # requests outside the bundle
     controls: list[Control] = field(default_factory=list)
     stuck: Step | None = None
+    slowest: float = 0.0  # milliseconds, the longest any one thing took
+
+    @property
+    def limit(self) -> float:
+        """How long a submission may take over one thing, if this was the visit to the original."""
+        return min(PATIENT, max(STEP_TIMEOUT, SLACK * self.slowest))
 
     @property
     def bytes(self) -> int:
@@ -79,10 +95,13 @@ class BrowserHost:
     """One Chromium, reused for many visits. Each visit gets a clean context."""
 
     def __init__(self) -> None:
+        self._pw = sync_playwright().start()
+        self.browser: Browser = self._launch()
+
+    def _launch(self) -> Browser:
         # Pages come from strangers, so the sandbox stays on unless told otherwise.
         sandbox = os.environ.get("PAPERWEIGHT_NO_SANDBOX") != "1"
-        self._pw = sync_playwright().start()
-        self.browser: Browser = self._pw.chromium.launch(
+        return self._pw.chromium.launch(
             chromium_sandbox=sandbox,
             executable_path=os.environ.get("PAPERWEIGHT_CHROMIUM") or None,
             args=[
@@ -103,14 +122,23 @@ class BrowserHost:
     def __exit__(self, *_: object) -> None:
         self.close()
 
-    def visit(self, bundle: Bundle, screen: Screen, steps: list[Step] | None = None) -> Visit:
+    def visit(self, bundle: Bundle, screen: Screen, steps: list[Step] | None = None, limit: float = PATIENT) -> Visit:
         """Load the page, look at it, use it, and look again.
 
         With ``steps=None`` the page's own controls are listed and the walk is
         drawn from them: that is how the original is visited. A submission is then
-        given the original's steps.
+        given the original's steps, and the original's ``limit``.
         """
+        if not self.browser.is_connected():  # an earlier page may have brought it down
+            self.browser = self._launch()
         seen = Visit(screen)
+
+        def timed(do: Callable, *args, **kwargs):
+            start = time.monotonic()
+            result = do(*args, **kwargs)
+            seen.slowest = max(seen.slowest, (time.monotonic() - start) * 1000)
+            return result
+
         context = self.browser.new_context(
             viewport={"width": screen.width, "height": screen.height},
             device_scale_factor=screen.density,
@@ -139,23 +167,25 @@ class BrowserHost:
         try:
             context.route("**/*", serve)
             page = context.new_page()
-            page.set_default_timeout(STEP_TIMEOUT)
+            page.set_default_timeout(limit)
             page.on("dialog", lambda d: d.dismiss())
-            page.goto(ORIGIN + "/", wait_until="load", timeout=LOAD_TIMEOUT)
-            page.evaluate(SETTLE)
-            seen.states.append(self._look(page))
+            timed(page.goto, ORIGIN + "/", wait_until="load", timeout=max(limit, LOAD_TIMEOUT))
+            timed(page.wait_for_function, SETTLE)
+            seen.states.append(self._look(page, screen, timed))
             if steps is None:
                 seen.controls = self._controls(page)
                 steps = screen.steps(seen.controls)
+                page.set_default_timeout(seen.limit)  # some controls can never be pressed, so do not wait long
             for step in steps:
                 try:
-                    self.act(page, step)
+                    timed(self.act, page, step)
                 except Error:
                     seen.stuck = step
                     return seen
             if steps:
-                page.evaluate(SETTLE)
-                seen.states.append(self._look(page))
+                page.set_default_timeout(limit)
+                timed(page.wait_for_function, SETTLE)
+                seen.states.append(self._look(page, screen, timed))
         finally:
             context.close()
         return seen
@@ -190,13 +220,12 @@ class BrowserHost:
             target.fill(step.text)
 
     @staticmethod
-    def _look(page: Page) -> State:
-        raw = page.screenshot(full_page=True, animations="disabled", caret="hide", type="png")
+    def _look(page: Page, screen: Screen, timed: Callable) -> State:
+        raw = timed(page.screenshot, full_page=True, animations="disabled", caret="hide", type="png")
         shot = Image.open(io.BytesIO(raw)).convert("RGB")
-        density = round(page.evaluate("devicePixelRatio"))
         return State(
-            facts=page.evaluate(FACTS),
-            aria=page.locator("body").aria_snapshot(),
-            pixels=to_css_pixels(shot, density),
+            facts=json.loads(timed(page.wait_for_function, FACTS).json_value()),
+            aria=timed(page.locator("body").aria_snapshot),
+            pixels=to_css_pixels(shot, round(screen.density)),
             shot=shot,
         )
