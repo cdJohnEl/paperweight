@@ -35,7 +35,7 @@ sequenceDiagram
 - **Same page or nothing.** Words, links, form fields, screen reader output, layout and looks all have to match, before and after the page is used. Looks are judged on the worst 8 by 8 pixel tile, not the average.
 - **Paid only for progress.** The bar is the free tool or the best earlier answer, whichever is lighter. If nobody beats it, that share is burned.
 
-The full mechanism, the attacks we tried and what is still unsolved are in [docs/mechanism.md](docs/mechanism.md). Who pays for this is in [docs/go-to-market.md](docs/go-to-market.md).
+The full mechanism, the attacks we tried and what is still unsolved are in [docs/mechanism.md](docs/mechanism.md). Who pays for this is in [docs/go-to-market.md](docs/go-to-market.md), and the short pitch is [docs/pitch.pdf](docs/pitch.pdf).
 
 ## Try it
 
