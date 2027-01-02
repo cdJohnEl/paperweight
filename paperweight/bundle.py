@@ -30,8 +30,9 @@ TYPES = {
     ".woff2": "font/woff2",
     ".woff": "font/woff",
     ".ttf": "font/ttf",
+    ".otf": "font/otf",
 }
-COMPRESSIBLE = {".html", ".css", ".js", ".json", ".svg", ".ttf"}
+COMPRESSIBLE = {".html", ".css", ".js", ".json", ".svg", ".ttf", ".otf"}
 
 
 class BadBundle(ValueError):

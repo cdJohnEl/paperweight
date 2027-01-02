@@ -10,7 +10,7 @@
 
 **First steps.**
 
-1. Free audits. Take public landing pages of twenty small shops, run a round on each, and send the owner the side-by-side. The offer is the finished file, not a promise.
+1. Free audits. Take public landing pages of twenty small shops, run a round on each, and send the owner the side-by-side. The offer is the finished file, not a promise. We have tried this on four real home pages, which came out 50% to 68% lighter ([results](../README.md#on-real-pages)). No owner has been contacted yet.
 2. An export for the tools they already use, starting with static hosts and WordPress.
 3. An API for agencies and coding agents that build pages by the hundred, published as a Bittensor service document so agents can find it and pay with Gamma.
 

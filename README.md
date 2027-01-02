@@ -14,6 +14,33 @@
 
 These come from one sample round on one machine, on three pages we made for testing. The "free tool" is what a site can already do for itself with one command, and miners are only paid for what they save beyond it. The second miner is the first one's answer with its scripts [rewritten by hand](examples/by-hand).
 
+## On real pages
+
+On 2 January 2027 we saved the home pages of three small online shops and a fashion directory and ran the same contest on them. These pages already use modern image formats, so the free tool finds almost nothing.
+
+| Home page | Original, without scripts | Free tool | Our miner | Less to download |
+|---|---|---|---|---|
+| Fashion shop | 2.17 MB | 2.17 MB | **961 KB** | 56% |
+| Fashion directory | 798 KB | 798 KB | **397 KB** | 50% |
+| Candle shop | 1.33 MB | 1.33 MB | **424 KB** | 68% |
+| Perfume shop | 1.30 MB | 1.27 MB | **410 KB** | 68% |
+
+Each number is the mean over three sets of checks the miner had not seen, and every answer in the table passed all three. What to know before reading too much into them:
+
+- The pages were saved without their scripts, so the weight of scripts is not counted and was not reduced. Styles were tidied but no rule was removed, because the live page's scripts may need it.
+- The fashion shop's page is long, with 173 pictures in use. Its first answer failed an unseen check: the weave of a bag had visibly blurred. We made the miner more careful, ran all four pages again, and judged them on new checks.
+- We ran the miner and the judge ourselves, on one computer, not on the subnet. The owners were not involved, so we do not name them or publish their pages.
+
+Real pages also showed four faults in the judge: smooth scrolling, the browser's own form warnings, forms that leave the page, and spacing inside hidden links. All four are fixed and [tested](tests/test_live_pages.py).
+
+Try it on your own page:
+
+```bash
+python tools/freeze.py https://your-shop.example /tmp/shop
+paperweight lighten --live /tmp/shop /tmp/shop-light     # 2 to 30 minutes, by the number of pictures
+paperweight weigh /tmp/shop /tmp/shop-light
+```
+
 ## How it works
 
 ```mermaid
@@ -85,6 +112,7 @@ Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittenso
 |---|---|
 | Judge, scoring, burn, reference miner | Working and tested |
 | Lock, reveal and verification | Working, in tests, on a local chain and on testnet |
+| Four real home pages | Made lighter and judged, without scripts, outside the subnet |
 | Six cheats | Built and rejected, in the tests and on the demo page |
 | Chain adapter (`paperweight/chain.py`) | One full round on a local chain and one on testnet (round 24308, three pages judged, hidden weights sent at block 8751154 and since revealed by the chain: 14.5% to the winning miner, 85.5% to the owner's UID to burn) |
 | Testnet NetUID | **795**, registered at block 8747173 and active, with two miners |
@@ -98,6 +126,7 @@ Built for Bittensor SDK 11. Locks use [channel commitments](https://www.bittenso
 | `paperweight/scoring.py`, `validator.py` | Winners, bar, burn, weights |
 | `paperweight/protocol.py`, `chain.py` | Locks, reveals, Bittensor |
 | `paperweight/miner.py`, `baseline.py`, `cheats.py` | Reference miner, free tool, attacks |
+| `tools/freeze.py`, `paperweight/shopminer.py` | Save a live page, and the miner for such pages |
 | `pages/` | Three sample pages |
 | `site/` | The demo page and the sample round's files |
 

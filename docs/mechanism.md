@@ -56,5 +56,5 @@ Three choices matter here:
 
 - **Code that waits.** An answer could carry a script that misbehaves next month. The limit on code size and the ban on new servers narrow this, and every answer is public after the lock, but a customer should still review scripts before publishing. An optional rule, "scripts must be the original's", would close it at the cost of some savings.
 - **Three screens and four actions are a sample.** A fault in a rarely used control can slip through one round. It is less likely to survive several, because the record is weighed again under new checks each round.
-- **Pages must be frozen.** Live data, logins and payments are outside a bundle. The first customers are pages that are mostly the same for everyone: shops' product pages, articles, landing pages.
+- **Pages must be frozen.** Live data, logins and payments are outside a bundle. The first customers are pages that are mostly the same for everyone: shops' product pages, articles, landing pages. Our four real pages were frozen without their scripts. Keeping a page's own scripts working inside a bundle is the next step.
 - **Validators must run the same browser build.** Different builds draw text slightly differently. The version has to be pinned per subnet release.

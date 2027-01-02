@@ -29,6 +29,10 @@ STEP_TIMEOUT = 2500
 LOAD_TIMEOUT = 15_000
 SLACK = 3
 
+# A form that is sent empty makes the browser itself put up a bubble, which fades when it likes. The page
+# still learns that the form is not complete.
+NO_BUBBLES = "addEventListener('invalid', e => e.preventDefault(), true)"
+
 FACTS = """() => {
   const meta = {};
   for (const m of document.querySelectorAll('meta[name],meta[property]'))
@@ -40,7 +44,7 @@ FACTS = """() => {
     meta,
     canonical: canonical ? canonical.getAttribute('href') : null,
     text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
-    links: [...document.links].map(a => [a.innerText.trim(), a.getAttribute('href')]),
+    links: [...document.links].map(a => [a.innerText.replace(/\\s+/g, ' ').trim(), a.getAttribute('href')]),
     fields: [...document.querySelectorAll('input,select,textarea')].map(e =>
       [e.type, e.name, e.value, !!e.checked, e.required]),
   });
@@ -50,12 +54,12 @@ FACTS = """() => {
 SETTLE = """async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
-    scrollTo(0, y); await wait(20);
+    scrollTo({top: y, behavior: 'instant'}); await wait(20);  // some pages ask for smooth scrolling, which takes time
   }
   await document.fonts.ready;
   await Promise.all([...document.images].map(i =>
     i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; })));
-  scrollTo(0, 0);
+  scrollTo({top: 0, behavior: 'instant'});
   await wait(60);
   return true;
 }"""
@@ -162,10 +166,14 @@ class BrowserHost:
                 route.fulfill(status=404, body="")
             else:
                 seen.strays.append(route.request.url[:200])
-                route.abort()
+                if route.request.is_navigation_request():
+                    route.fulfill(status=204)  # a form sent elsewhere: "no content" leaves the visitor on the page
+                else:
+                    route.abort()
 
         try:
             context.route("**/*", serve)
+            context.add_init_script(NO_BUBBLES)
             page = context.new_page()
             page.set_default_timeout(limit)
             page.on("dialog", lambda d: d.dismiss())

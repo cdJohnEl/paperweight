@@ -16,6 +16,7 @@ from .miner import mine
 from .protocol import Clock, Fetcher, Lock, Unopened, digest, manifest, open_lock
 from .render import BrowserHost
 from .scoring import to_weights
+from .shopminer import mine as mine_live
 from .validator import Answer, Validator
 
 
@@ -39,7 +40,7 @@ def weigh(args) -> int:
 def lighten_one(args) -> int:
     original = Bundle.from_dir(args.original)
     with BrowserHost() as host:
-        answer = mine(host, original, Path(args.original).name, log=print)
+        answer = (mine_live if args.live else mine)(host, original, Path(args.original).name, log=print)
     if answer is None:
         print("no answer that passes the self-check")
         return 1
@@ -150,6 +151,7 @@ def main() -> int:
     p = sub.add_parser("lighten", help="make a page lighter with the reference miner")
     p.add_argument("original")
     p.add_argument("out")
+    p.add_argument("--live", action="store_true", help="for a page saved from the web with tools/freeze.py")
     p.set_defaults(run=lighten_one)
 
     for name, run, text in (("miner", run_miner, "compete"), ("validator", run_validator, "judge and set weights")):
